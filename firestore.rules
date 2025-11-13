@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to get user role
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             getUserRole() == 'admin';
+    }
+    
+    // Helper function to check if user is contributor or admin
+    function isContributor() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             (getUserRole() == 'contributor' || getUserRole() == 'admin');
+    }
+    
+    // Helper function to check if user is the owner of the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // ============= MATCHES COLLECTION =============
+    match /matches/{matchId} {
+      // Everyone can read matches
+      allow read: if true;
+      
+      // Only admins and contributors can create, update, or delete matches
+      // MODE DÉVELOPPEMENT: Permettre la création à tous les utilisateurs authentifiés
+      // TODO: En production, remplacer par: allow create: if isContributor();
+      allow create: if isAuthenticated();
+      allow update: if isContributor();
+      allow delete: if isAdmin();
+    }
+    
+    // ============= TEAMS COLLECTION =============
+    match /teams/{teamId} {
+      // Everyone can read teams
+      allow read: if true;
+      
+      // Only admins and contributors can create, update, or delete teams
+      // MODE DÉVELOPPEMENT: Permettre la création à tous les utilisateurs authentifiés
+      // TODO: En production, remplacer par: allow create: if isContributor();
+      allow create: if isAuthenticated();
+      allow update: if isContributor();
+      allow delete: if isAdmin();
+    }
+    
+    // ============= USERS COLLECTION =============
+    match /users/{userId} {
+      // Users can read their own data, and admins can read all users
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      
+      // Users can create their own user document on signup
+      allow create: if isAuthenticated() && isOwner(userId) && 
+                       request.resource.data.id == request.auth.uid &&
+                       request.resource.data.role == 'user';
+      
+      // Users can update their own data (except role), admins can update any user
+      allow update: if isAuthenticated() && (
+        (isOwner(userId) && 
+         (!('role' in request.resource.data) || 
+          request.resource.data.role == resource.data.role)) ||
+        isAdmin()
+      );
+      
+      // Only admins can delete users
+      allow delete: if isAdmin();
+    }
+  }
+}
+

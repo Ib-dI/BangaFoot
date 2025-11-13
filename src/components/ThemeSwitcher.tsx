@@ -1,55 +1,87 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useRef } from 'react';
+import { TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 
 export default function ThemeSwitcher() {
   const { theme, activeTheme, setTheme } = useTheme();
+  
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const rotateAnim = useRef(new Animated.Value(0)).current;
 
-  const options: Array<{ value: 'light' | 'dark' ; icon: string; label: string }> = [
-    { value: 'light', icon: 'sunny', label: 'Light' },
-    { value: 'dark', icon: 'moon', label: 'Dark' },
-    
-  ];
+  const toggleTheme = () => {
+    // Réinitialiser l'animation de rotation
+    rotateAnim.setValue(0);
+
+    // Animation combinée
+    Animated.parallel([
+      // Scale effect
+      Animated.sequence([
+        Animated.timing(scaleAnim, {
+          toValue: 0.7,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(scaleAnim, {
+          toValue: 1,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]),
+      // Rotation complète
+      Animated.timing(rotateAnim, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    setTheme(theme === 'light' ? 'dark' : 'light');
+  };
+
+  const rotateInterpolate = rotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
+  const getIconName = () => {
+    return theme === 'light' ? 'sunny' : 'moon';
+  };
+
+  const getIconColor = () => {
+    return theme === 'light' ? '#F1C40F' : '#BDC3C7';
+  };
 
   return (
-    <View className={`flex-row ${activeTheme === 'dark' ? 'bg-dark-card' : 'bg-light-card'} rounded-lg p-1`}>
-      {options.map((option) => (
-        <TouchableOpacity
-          key={option.value}
-          onPress={() => setTheme(option.value)}
-          className={`flex-row items-center px-3 py-2 rounded-md ${
-            theme === option.value
-              ? activeTheme === 'dark'
-                ? 'bg-primary'
-                : 'bg-primary'
-              : ''
-          }`}
-        >
-          <Ionicons
-            name={option.icon as any}
-            size={18}
-            color={
-              theme === option.value
-                ? '#0A1628'
-                : activeTheme === 'dark'
-                ? '#95A5A6'
-                : '#6C757D'
-            }
-          />
-          <Text
-            className={`ml-2 text-sm font-medium ${
-              theme === option.value
-                ? 'text-dark-background'
-                : activeTheme === 'dark'
-                ? 'text-dark-textSecondary'
-                : 'text-light-textSecondary'
-            }`}
-          >
-            {option.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </View>
+    <TouchableOpacity
+      onPress={toggleTheme}
+      className={`w-12 h-12 rounded-full items-center justify-center ${
+        activeTheme === 'dark' ? 'bg-dark-card' : 'bg-light-card'
+      } shadow-lg border ${
+        activeTheme === 'dark' ? 'border-gray-700' : 'border-gray-200'
+      }`}
+      style={{
+        shadowColor: activeTheme === 'dark' ? '#000' : '#666',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 3,
+      }}
+    >
+      <Animated.View
+        style={{
+          transform: [
+            { rotate: rotateInterpolate },
+            { scale: scaleAnim }
+          ],
+        }}
+      >
+        <Ionicons
+          name={getIconName() as any}
+          size={22}
+          color={getIconColor()}
+        />
+      </Animated.View>
+    </TouchableOpacity>
   );
 }

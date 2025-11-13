@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       // Mettre à jour le profil avec le nom
       await updateProfile(userCredential.user, { displayName });
-
+  
       // Créer le document utilisateur dans Firestore
       const newUserData: UserData = {
         id: userCredential.user.uid,
@@ -74,12 +74,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         reputation: 0,
         createdAt: new Date(),
       };
-
+  
       await setDoc(doc(db, 'users', userCredential.user.uid), newUserData);
       
       console.log('✅ Compte créé avec succès !');
+      
+      // ⬇️ PAS DE THROW, TOUT EST OK
     } catch (error: any) {
-      console.error('❌ Erreur inscription:', error.message);
+      console.error('❌ Erreur inscription:', error);
+      // ⬇️ ON THROW SEULEMENT EN CAS D'ERREUR RÉELLE
       throw error;
     }
   };

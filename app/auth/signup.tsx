@@ -33,42 +33,62 @@ export default function SignUpScreen() {
       Alert.alert('Erreur', 'Veuillez remplir tous les champs');
       return;
     }
-
+  
     if (displayName.length < 3) {
       Alert.alert('Erreur', 'Le nom doit contenir au moins 3 caractères');
       return;
     }
-
+  
     if (password.length < 6) {
       Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
       return;
     }
-
+  
     if (password !== confirmPassword) {
       Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
       return;
     }
-
+  
     setLoading(true);
+    
     try {
       await signUp(email, password, displayName);
+      
+      // ✅ Si on arrive ici, c'est que tout s'est bien passé
       Alert.alert(
-        'Compte créé !',
-        'Bienvenue sur BangaFoot 🎉',
-        [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]
+        'Bienvenue ! 🎉',
+        `Ton compte a été créé avec succès.\nBienvenue sur BangaFoot ${displayName} !`,
+        [
+          { 
+            text: 'Commencer', 
+            onPress: () => {
+              // Petit délai pour laisser le temps au contexte de se mettre à jour
+              setTimeout(() => {
+                router.replace('/(tabs)');
+              }, 300);
+            }
+          }
+        ]
       );
+      
     } catch (error: any) {
-      let errorMessage = 'Une erreur est survenue';
-
+      // ❌ Seulement en cas d'erreur réelle
+      console.error('Erreur inscription:', error);
+      
+      let errorMessage = 'Une erreur est survenue lors de l\'inscription';
+  
       if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'Cet email est déjà utilisé';
+        errorMessage = 'Cet email est déjà utilisé. Essaie de te connecter.';
       } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Email invalide';
+        errorMessage = 'L\'adresse email est invalide';
       } else if (error.code === 'auth/weak-password') {
-        errorMessage = 'Mot de passe trop faible';
+        errorMessage = 'Le mot de passe est trop faible';
+      } else if (error.code === 'auth/network-request-failed') {
+        errorMessage = 'Erreur de connexion. Vérifie ta connexion internet.';
       }
-
+  
       Alert.alert('Inscription échouée', errorMessage);
+      
     } finally {
       setLoading(false);
     }

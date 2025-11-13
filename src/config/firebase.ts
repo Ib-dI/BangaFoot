@@ -1,7 +1,11 @@
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { initializeAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
+
+// getReactNativePersistence exists at runtime but is not in TypeScript definitions
+const { getReactNativePersistence } = require('firebase/auth');
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -16,10 +20,12 @@ const firebaseConfig = {
 // Initialiser Firebase
 const app = initializeApp(firebaseConfig);
 
+// Initialiser Firebase Auth avec AsyncStorage pour la persistance
+export const auth = initializeAuth(app, {
+  persistence: getReactNativePersistence(ReactNativeAsyncStorage)
+});
+
 // Exporter les services
-// Note: Firebase Auth utilise automatiquement AsyncStorage si disponible
-// Le warning dans la console peut être ignoré si AsyncStorage est installé
-export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 

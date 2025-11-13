@@ -1,3 +1,26 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: InterVariable;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../src/assets/fonts/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: InterVariable;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../src/assets/fonts/InterVariable-Italic.woff2") format("woff2");
+}
+
+/* Appliquer la police par défaut à tous les éléments */
+@layer base {
+  * {
+    font-family: InterVariable, system-ui, sans-serif;
+  }
+}
