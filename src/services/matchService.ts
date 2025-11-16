@@ -63,24 +63,18 @@ export const getMatches = async (filters?: {
   limit?: number;
 }): Promise<Match[]> => {
   try {
-    console.log('🔍 getMatches appelé avec les filtres:', filters);
     const constraints: QueryConstraint[] = [];
 
     if (filters?.division) {
       constraints.push(where('division', '==', filters.division));
-      console.log('✅ Filtre division ajouté:', filters.division);
+
     }
 
     if (filters?.status) {
       constraints.push(where('status', '==', filters.status));
-      console.log('✅ Filtre status ajouté:', filters.status);
     }
 
-    if (filters?.teamId) {
-      // Matches où l'équipe joue à domicile OU à l'extérieur
-      // Note: Firestore ne supporte pas OR natif, on fera 2 requêtes
-      console.log('⚠️ Filtre teamId non implémenté pour le moment');
-    }
+    
 
     // Filtrer les matchs passés de plus de 7 jours (garder les récents)
     // Par défaut, on récupère tous les matchs (passés récents et futurs)
@@ -90,17 +84,17 @@ export const getMatches = async (filters?: {
     
     // TEMPORAIRE: Pour diagnostiquer, on peut désactiver le filtre de date
     // Mettre à false pour voir tous les matchs (utile pour vérifier si les données existent)
-    const ENABLE_DATE_FILTER = false; // TODO: Remettre à true après diagnostic
+    const ENABLE_DATE_FILTER = true
     
     if (!filters?.date && ENABLE_DATE_FILTER) {
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
       sevenDaysAgo.setHours(0, 0, 0, 0);
       const sevenDaysAgoTimestamp = Timestamp.fromDate(sevenDaysAgo);
-      console.log('📅 Filtre date: >=', sevenDaysAgo.toISOString(), '(', sevenDaysAgoTimestamp.toDate().toISOString(), ')');
+    
       constraints.push(where('date', '>=', sevenDaysAgoTimestamp));
     } else if (!filters?.date && !ENABLE_DATE_FILTER) {
-      console.log('⚠️ Filtre de date désactivé pour diagnostic');
+
     }
 
     // Trier par date (les plus proches en premier)
@@ -110,49 +104,37 @@ export const getMatches = async (filters?: {
       constraints.push(limit(filters.limit));
     }
 
-    console.log('📋 Requête Firestore avec', constraints.length, 'contraintes');
     const q = query(collection(db, MATCHES_COLLECTION), ...constraints);
     const querySnapshot = await getDocs(q);
 
     const matches = querySnapshot.docs.map((doc) => {
       const data = doc.data();
-      console.log('📄 Match trouvé:', {
-        id: doc.id,
-        division: data.division,
-        date: data.date?.toDate?.()?.toISOString() || data.date,
-        status: data.status,
-      });
+    
       return {
         id: doc.id,
         ...data,
       };
     }) as Match[];
 
-    console.log(`✅ ${matches.length} match(s) récupéré(s)`);
     
     // Si aucun match trouvé, faire une requête de diagnostic sans filtre de date
     if (matches.length === 0 && !filters?.date) {
-      console.log('🔍 Diagnostic: Vérification si des matchs existent dans Firestore...');
+    
       try {
         const allMatchesQuery = query(
           collection(db, MATCHES_COLLECTION),
           limit(5)
         );
         const allMatchesSnapshot = await getDocs(allMatchesQuery);
-        console.log(`📊 Total de matchs dans la collection: ${allMatchesSnapshot.size}`);
+        
         if (allMatchesSnapshot.size > 0) {
           allMatchesSnapshot.docs.forEach((doc) => {
             const data = doc.data();
             const matchDate = data.date?.toDate?.() || data.date;
-            console.log('📄 Match existant:', {
-              id: doc.id,
-              division: data.division,
-              date: matchDate instanceof Date ? matchDate.toISOString() : matchDate,
-              status: data.status,
-            });
+          
           });
         } else {
-          console.log('⚠️ Aucun match trouvé dans Firestore. Les données seed ont-elles été créées ?');
+          console.warn('⚠️ Aucun match trouvé dans la base de données.');
         }
       } catch (diagnosticError) {
         console.error('❌ Erreur lors du diagnostic:', diagnosticError);
@@ -161,9 +143,7 @@ export const getMatches = async (filters?: {
     
     return matches;
   } catch (error: any) {
-    console.error('❌ Erreur liste matchs:', error);
-    console.error('❌ Code erreur:', error.code);
-    console.error('❌ Message erreur:', error.message);
+    
     
     // Si c'est une erreur d'index manquant, donner un message plus clair
     if (error.code === 'failed-precondition') {
@@ -304,7 +284,6 @@ export const updateMatch = async (
       updatedAt: Timestamp.now(),
     });
 
-    console.log('✅ Match mis à jour:', matchId);
   } catch (error) {
     console.error('❌ Erreur mise à jour match:', error);
     throw error;
@@ -325,7 +304,6 @@ export const updateMatchScore = async (
       status,
     });
 
-    console.log('✅ Score mis à jour:', matchId, `${homeScore}-${awayScore}`);
   } catch (error) {
     console.error('❌ Erreur mise à jour score:', error);
     throw error;
@@ -338,7 +316,6 @@ export const deleteMatch = async (matchId: string): Promise<void> => {
     const docRef = doc(db, MATCHES_COLLECTION, matchId);
     await deleteDoc(docRef);
 
-    console.log('✅ Match supprimé:', matchId);
   } catch (error) {
     console.error('❌ Erreur suppression match:', error);
     throw error;

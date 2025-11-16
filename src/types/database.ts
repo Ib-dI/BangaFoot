@@ -303,3 +303,46 @@ export interface ScoreSubmission {
   createdAt: Timestamp;
   validatedAt?: Timestamp;
 }
+// ============= CONTENU MÉDIA =============
+export type ContentType = 'video' | 'image' | 'article';
+
+export interface MediaContent {
+  id: string;
+  type: ContentType;
+  title: string;
+  description?: string;
+  
+  // Médias
+  mediaUrl: string; // URL Firebase Storage (vidéo ou image)
+  thumbnailUrl: string;
+  duration?: number; // Pour vidéos (en secondes)
+  
+  // Référence
+  matchId?: string;
+  teamId?: string;
+  goalId?: string;
+  
+  // Engagement
+  views: number;
+  likes: number;
+  likedBy: string[]; // User IDs
+  shares: number;
+  
+  // Contributeur
+  uploadedBy: string;
+  uploaderName: string;
+  uploaderAvatar?: string;
+  
+  // Modération
+  validated: boolean;
+  validatedBy?: string;
+  reported: boolean;
+  reportCount: number;
+  
+  // Métadonnées
+  tags: string[]; // ["but", "R1", "JSK", etc.]
+  division?: DivisionId;
+  
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}

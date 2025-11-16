@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
-import { Match, Team } from '../types/database';
 import { getTeam } from '../services/teamService';
+import { Match, Team } from '../types/database';
 
 interface MatchCardProps {
   match: Match;
@@ -38,7 +38,16 @@ export default function MatchCard({ match }: MatchCardProps) {
   };
 
   const formatDate = (timestamp: any) => {
-    const date = timestamp.toDate();
+    // Accepte plusieurs formats : Firestore Timestamp, Date, ISO string, number
+    const toDateObj = (value: any) => {
+      if (!value) return new Date();
+      if (typeof value === 'object' && typeof value.toDate === 'function') return value.toDate();
+      if (value instanceof Date) return value;
+      if (typeof value === 'string' || typeof value === 'number') return new Date(value);
+      return new Date();
+    };
+
+    const date = toDateObj(timestamp);
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -99,7 +108,7 @@ export default function MatchCard({ match }: MatchCardProps) {
   return (
     <TouchableOpacity
       onPress={() => router.push(`/match/${match.id}`)}
-      className={`rounded-xl p-4 mb-3 ${
+      className={`rounded-xl p-4 mb-3 shadow-sm ${
         isDark ? 'bg-dark-card' : 'bg-light-card'
       }`}
     >
@@ -186,7 +195,7 @@ export default function MatchCard({ match }: MatchCardProps) {
 
       {/* Footer : Stade & Division */}
       {match.stadium && (
-        <View className="flex-row items-center justify-center mt-3 pt-3 border-t border-dark-border">
+        <View className={`flex-row items-center justify-center mt-3 pt-3 border-t ${isDark ? 'border-dark-border' : 'border-light-border'}`}>
           <Ionicons
             name="location-outline"
             size={12}

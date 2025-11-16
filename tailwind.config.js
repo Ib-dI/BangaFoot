@@ -11,11 +11,20 @@ module.exports = {
         sans: ['InterVariable', 'system-ui', 'sans-serif'],
         inter: ['InterVariable', 'system-ui', 'sans-serif'],
       },
+      animation: {
+        pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+      },
+      keyframes: {
+        pulse: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.5' },
+        },
+      },
       colors: {
         // Light Mode
         light: {
           background: '#f7fafc',
-          card: '##ffffff',
+          card: '#ffffff',
           text: '#1A1A1A',
           textSecondary: '#6C757D',
           border: '#DEE2E6',

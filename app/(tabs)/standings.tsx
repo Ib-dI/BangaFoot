@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { useStandings } from '../../src/hooks/useStandings';
@@ -37,7 +38,20 @@ export default function StandingsScreen() {
   const { activeTheme } = useTheme();
   const isDark = activeTheme === 'dark';
 
-  const [selectedDivision, setSelectedDivision] = useState<DivisionId>('R1');
+  // ⬅️ RÉCUPÉRER LE PARAMÈTRE DE NAVIGATION
+  const params = useLocalSearchParams<{ division?: string }>();
+  
+  // ⬅️ INITIALISER AVEC LE PARAMÈTRE OU R1 PAR DÉFAUT
+  const [selectedDivision, setSelectedDivision] = useState<DivisionId>(
+    (params.division as DivisionId) || 'R1'
+  );
+
+  // ⬅️ METTRE À JOUR SI LE PARAMÈTRE CHANGE
+  useEffect(() => {
+    if (params.division) {
+      setSelectedDivision(params.division as DivisionId);
+    }
+  }, [params.division]);
 
   const { standings, loading, refresh } = useStandings(selectedDivision);
 
@@ -94,7 +108,7 @@ export default function StandingsScreen() {
               onPress={() => setSelectedDivision(division.id)}
               style={
                 selectedDivision === division.id
-                  ? { borderColor: '#df56' } // green-700
+                  ? { borderColor: "#18ed05" } // green-700
                   : {}
               }
               className={`px-4 h-9 rounded-full mr-2 items-center justify-center border ${

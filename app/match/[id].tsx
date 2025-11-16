@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import { useTheme } from '../../src/contexts/ThemeContext';
-import { Match, Team } from '../../src/types/database';
 import { getMatch } from '../../src/services/matchService';
 import { getTeam } from '../../src/services/teamService';
+import { Match, Team } from '../../src/types/database';
 
 export default function MatchDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -53,7 +53,15 @@ export default function MatchDetailScreen() {
   };
 
   const formatDate = (timestamp: any) => {
-    const date = timestamp.toDate();
+    const toDateObj = (value: any) => {
+      if (!value) return new Date();
+      if (typeof value === 'object' && typeof value.toDate === 'function') return value.toDate();
+      if (value instanceof Date) return value;
+      if (typeof value === 'string' || typeof value === 'number') return new Date(value);
+      return new Date();
+    };
+
+    const date = toDateObj(timestamp);
     return date.toLocaleDateString('fr-FR', {
       weekday: 'long',
       year: 'numeric',
@@ -202,7 +210,7 @@ export default function MatchDetailScreen() {
           {/* Stade */}
           {match.stadium && (
             <View className="flex-row items-center justify-center mt-4 pt-4 border-t border-blue-100">
-              <Ionicons name="location" size={16} color="#2ECC71" />
+              <Ionicons name="location-outline" size={16} color="#2ECC71" />
               <Text className={`ml-2 text-sm ${isDark ? 'text-dark-text' : 'text-light-text'}`}>
                 {match.stadium}
               </Text>

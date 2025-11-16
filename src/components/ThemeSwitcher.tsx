@@ -36,7 +36,8 @@ export default function ThemeSwitcher() {
       }),
     ]).start();
 
-    setTheme(theme === 'light' ? 'dark' : 'light');
+    // Toggle le thème
+    setTheme(activeTheme === 'light' ? 'dark' : 'light');
   };
 
   const rotateInterpolate = rotateAnim.interpolate({
@@ -44,12 +45,13 @@ export default function ThemeSwitcher() {
     outputRange: ['0deg', '360deg'],
   });
 
+  // Utiliser activeTheme au lieu de theme pour l'affichage
   const getIconName = () => {
-    return theme === 'light' ? 'sunny' : 'moon';
+    return activeTheme === 'light' ? 'sunny' : 'moon';
   };
 
   const getIconColor = () => {
-    return theme === 'light' ? '#F1C40F' : '#BDC3C7';
+    return activeTheme === 'light' ? '#F1C40F' : '#BDC3C7';
   };
 
   return (
@@ -57,15 +59,15 @@ export default function ThemeSwitcher() {
       onPress={toggleTheme}
       className={`w-12 h-12 rounded-full items-center justify-center ${
         activeTheme === 'dark' ? 'bg-dark-card' : 'bg-light-card'
-      } shadow-lg border ${
+      } border ${
         activeTheme === 'dark' ? 'border-gray-700' : 'border-gray-200'
       }`}
       style={{
         shadowColor: activeTheme === 'dark' ? '#000' : '#666',
-        shadowOffset: { width: 0, height: 2 },
+        shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.2,
-        shadowRadius: 4,
-        elevation: 3,
+        shadowRadius: 1,
+        elevation: 2,
       }}
     >
       <Animated.View
