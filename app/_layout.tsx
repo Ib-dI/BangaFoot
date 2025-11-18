@@ -60,7 +60,7 @@ function RootLayoutContent() {
       <ErrorBoundary>
         <View 
           className={`flex-1 ${
-            activeTheme === 'dark' ? 'bg-dark-background' : 'bg-light-background'
+            activeTheme === 'dark' ? 'bg-neutral-950' : 'bg-gradient-to-b from-yellow-50 via-white to-red-50'
           }`}
         >
           <StatusBar style={activeTheme === 'dark' ? 'light' : 'dark'} />

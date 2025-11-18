@@ -277,10 +277,10 @@ export default function HomeScreen() {
   );
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-dark-background' : 'bg-light-background'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-neutral-950' : 'bg-gradient-to-b from-yellow-50 via-white to-red-50'}`}>
       {/* Header avec Safe Area */}
       <View 
-        className={`flex-row justify-between items-center px-4 pb-4 ${isDark ? 'bg-dark-card' : 'bg-light-card'}`}
+        className={`flex-row justify-between items-center px-4 pb-4 ${isDark ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-900' : 'bg-gradient-to-br from-red-500 via-red-600 to-red-700'}`}
         style={{ paddingTop: insets.top + 16 }}
       >
         <Text className={`text-2xl font-bold ${isDark ? 'text-dark-text' : 'text-light-text'}`}>
